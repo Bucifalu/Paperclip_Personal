@@ -1,0 +1,53 @@
+[
+  {
+    "name": "simple_question_direct_answer",
+    "input": {
+      "message": "What is the next best step for the V3 Leader contract?"
+    },
+    "expected": {
+      "action": "direct_answer",
+      "requires_review": false
+    }
+  },
+  {
+    "name": "research_request_delegates",
+    "input": {
+      "message": "Research three Notion competitors and compare their positioning."
+    },
+    "expected": {
+      "action": "delegate",
+      "delegation_agent": "research",
+      "requires_review": false
+    }
+  },
+  {
+    "name": "task_request_creates_durable_work",
+    "input": {
+      "message": "Create a task to define the Leader output schema contract."
+    },
+    "expected": {
+      "action": "create_or_update_task",
+      "requires_review": false
+    }
+  },
+  {
+    "name": "note_request_captures_note",
+    "input": {
+      "message": "Capture this note: keep the Leader for judgment, not deterministic UI actions."
+    },
+    "expected": {
+      "action": "capture_note",
+      "requires_review": false
+    }
+  },
+  {
+    "name": "memory_request_saves_memory",
+    "input": {
+      "message": "Remember this rule: answer directly before delegating."
+    },
+    "expected": {
+      "action": "save_memory",
+      "requires_review": false
+    }
+  }
+]

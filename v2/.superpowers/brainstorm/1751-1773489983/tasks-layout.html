@@ -1,0 +1,268 @@
+<style>
+  :root {
+    --copper-bg: #111113;
+    --copper-panel: #1c1a1e;
+    --copper-raised: #252328;
+    --copper-active: #C57A4A;
+    --copper-smoked: #A8633A;
+    --copper-champagne: #E2C3A6;
+    --copper-text: #F5EFE7;
+    --copper-muted: rgba(245,239,231,0.44);
+    --copper-border: rgba(255,255,255,0.07);
+  }
+  body { background: var(--copper-bg); color: var(--copper-text); font-family: -apple-system, sans-serif; }
+
+  .mockup-wrap { display: flex; flex-direction: column; gap: 24px; }
+
+  .approach { background: var(--copper-panel); border: 1px solid var(--copper-border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: border-color 0.2s; position: relative; }
+  .approach:hover { border-color: var(--copper-smoked); }
+  .approach.selected { border-color: var(--copper-active); box-shadow: 0 0 0 1px var(--copper-active); }
+  .approach-label { padding: 14px 20px; border-bottom: 1px solid var(--copper-border); display: flex; align-items: center; gap: 10px; }
+  .badge { background: var(--copper-smoked); color: var(--copper-champagne); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .approach-title { font-weight: 600; font-size: 14px; }
+  .approach-sub { font-size: 12px; color: var(--copper-muted); margin-left: auto; }
+
+  /* Fake UI inside each card */
+  .fake-ui { padding: 0; background: #0e0d10; }
+
+  /* Approach A: Notion/Linear table */
+  .table-topbar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--copper-border); background: #141316; }
+  .filter-chip { background: rgba(255,255,255,0.06); border: 1px solid var(--copper-border); border-radius: 6px; font-size: 11px; padding: 3px 9px; color: var(--copper-muted); cursor: pointer; white-space: nowrap; }
+  .filter-chip.active { background: color-mix(in oklab, var(--copper-active) 18%, transparent); border-color: var(--copper-smoked); color: var(--copper-champagne); }
+  .search-mock { background: rgba(255,255,255,0.04); border: 1px solid var(--copper-border); border-radius: 6px; font-size: 11px; padding: 3px 10px; color: var(--copper-muted); width: 140px; }
+  .spacer { flex: 1; }
+  .icon-btn { width: 26px; height: 26px; background: rgba(255,255,255,0.04); border: 1px solid var(--copper-border); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; }
+
+  .table-head { display: grid; grid-template-columns: 28px 1fr 90px 80px 100px 80px; gap: 0; padding: 6px 14px; border-bottom: 1px solid var(--copper-border); }
+  .th { font-size: 10px; font-weight: 600; color: var(--copper-muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 4px; }
+
+  .table-row { display: grid; grid-template-columns: 28px 1fr 90px 80px 100px 80px; gap: 0; padding: 5px 14px; border-bottom: 1px solid rgba(255,255,255,0.03); align-items: center; }
+  .table-row:hover { background: rgba(255,255,255,0.03); }
+  .checkbox { width: 14px; height: 14px; border: 1.5px solid rgba(255,255,255,0.2); border-radius: 3px; }
+  .checkbox.done { background: var(--copper-active); border-color: var(--copper-active); display: flex; align-items: center; justify-content: center; font-size: 9px; color: white; }
+  .task-name { font-size: 12px; color: var(--copper-text); padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .task-name.muted { color: var(--copper-muted); text-decoration: line-through; }
+  .status-pill { font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
+  .s-todo { background: rgba(255,255,255,0.07); color: var(--copper-muted); }
+  .s-progress { background: rgba(74,144,197,0.18); color: #7ab8e8; }
+  .s-done { background: rgba(72,187,120,0.15); color: #72c896; }
+  .s-blocked { background: rgba(197,122,74,0.18); color: var(--copper-active); }
+  .priority-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .p-high { background: #e05b5b; }
+  .p-med { background: var(--copper-active); }
+  .p-low { background: rgba(255,255,255,0.25); }
+  .avatar { width: 18px; height: 18px; border-radius: 50%; font-size: 9px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .av-a { background: #4a90c5; color: white; }
+  .av-b { background: #9b59b6; color: white; }
+  .cell { padding: 0 4px; display: flex; align-items: center; }
+  .td-date { font-size: 10px; color: var(--copper-muted); }
+
+  /* Approach B: Filter sidebar */
+  .sidebar-layout { display: flex; }
+  .filter-sidebar { width: 140px; min-width: 140px; padding: 10px 8px; border-right: 1px solid var(--copper-border); background: #0e0d10; }
+  .filter-section-title { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--copper-muted); padding: 4px 6px; }
+  .filter-item { font-size: 11px; padding: 4px 8px; border-radius: 5px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .filter-item:hover { background: rgba(255,255,255,0.04); }
+  .filter-item.active { background: color-mix(in oklab, var(--copper-active) 15%, transparent); color: var(--copper-champagne); }
+  .filter-count { margin-left: auto; font-size: 10px; background: rgba(255,255,255,0.08); border-radius: 10px; padding: 0 5px; color: var(--copper-muted); }
+  .sidebar-content { flex: 1; overflow: hidden; }
+
+  /* Approach C: Command bar */
+  .cmd-bar { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-bottom: 1px solid var(--copper-border); background: #141316; }
+  .cmd-search { flex: 1; background: rgba(255,255,255,0.04); border: 1px solid var(--copper-border); border-radius: 6px; padding: 4px 10px; font-size: 11px; color: var(--copper-muted); display: flex; align-items: center; gap: 6px; }
+  .cmd-search-icon { color: var(--copper-muted); font-size: 12px; }
+  .cmd-divider { width: 1px; height: 18px; background: var(--copper-border); }
+  .group-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--copper-smoked); padding: 8px 14px 4px; }
+</style>
+
+<h2>Cum vrei să arate pagina Tasks?</h2>
+<p class="subtitle">Alege stilul de layout pentru baza de date de task-uri. Toate variantele respectă designul Copper Command Deck.</p>
+
+<div class="mockup-wrap">
+
+  <!-- Option A -->
+  <div class="approach" data-choice="a" onclick="toggleSelect(this)">
+    <div class="approach-label">
+      <div class="badge">A</div>
+      <div class="approach-title">Table full-width cu filter bar (Linear / Notion style)</div>
+      <div class="approach-sub">Recomandat</div>
+    </div>
+    <div class="fake-ui">
+      <div class="table-topbar">
+        <div class="filter-chip active">All</div>
+        <div class="filter-chip">Active</div>
+        <div class="filter-chip">Done</div>
+        <div class="filter-chip">Blocked</div>
+        <div class="spacer"></div>
+        <div class="search-mock">🔍 Search tasks...</div>
+        <div class="filter-chip">Priority ↓</div>
+        <div class="filter-chip">Assignee</div>
+        <div class="icon-btn">⊞</div>
+      </div>
+      <div class="table-head">
+        <div class="th"></div>
+        <div class="th">Title</div>
+        <div class="th">Status</div>
+        <div class="th">Priority</div>
+        <div class="th">Assignee</div>
+        <div class="th">Due</div>
+      </div>
+      <div class="group-label">In Progress</div>
+      <div class="table-row">
+        <div class="cell"><div class="checkbox"></div></div>
+        <div class="cell"><div class="task-name">Redesign inbox layout cu copper theme</div></div>
+        <div class="cell"><div class="status-pill s-progress">In Progress</div></div>
+        <div class="cell"><div class="priority-dot p-high"></div></div>
+        <div class="cell"><div class="avatar av-a">A</div></div>
+        <div class="cell"><div class="td-date">Mar 15</div></div>
+      </div>
+      <div class="table-row">
+        <div class="cell"><div class="checkbox"></div></div>
+        <div class="cell"><div class="task-name">Implementare filtru pe status pentru tasks</div></div>
+        <div class="cell"><div class="status-pill s-progress">In Progress</div></div>
+        <div class="cell"><div class="priority-dot p-med"></div></div>
+        <div class="cell"><div class="avatar av-b">B</div></div>
+        <div class="cell"><div class="td-date">Mar 16</div></div>
+      </div>
+      <div class="group-label">Todo</div>
+      <div class="table-row">
+        <div class="cell"><div class="checkbox"></div></div>
+        <div class="cell"><div class="task-name">Conectare agent nou la workspace</div></div>
+        <div class="cell"><div class="status-pill s-todo">Todo</div></div>
+        <div class="cell"><div class="priority-dot p-low"></div></div>
+        <div class="cell"><div class="avatar av-a">A</div></div>
+        <div class="cell"><div class="td-date">Mar 18</div></div>
+      </div>
+      <div class="table-row">
+        <div class="cell"><div class="checkbox"></div></div>
+        <div class="cell"><div class="task-name">Analiza costurilor lunare pe proiect</div></div>
+        <div class="cell"><div class="status-pill s-blocked">Blocked</div></div>
+        <div class="cell"><div class="priority-dot p-high"></div></div>
+        <div class="cell"><div class="avatar av-b">B</div></div>
+        <div class="cell"><div class="td-date">—</div></div>
+      </div>
+      <div class="table-row">
+        <div class="cell"><div class="checkbox done">✓</div></div>
+        <div class="cell"><div class="task-name muted">Setup copper token system</div></div>
+        <div class="cell"><div class="status-pill s-done">Done</div></div>
+        <div class="cell"><div class="priority-dot p-med"></div></div>
+        <div class="cell"><div class="avatar av-a">A</div></div>
+        <div class="cell"><div class="td-date">Mar 13</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option B -->
+  <div class="approach" data-choice="b" onclick="toggleSelect(this)">
+    <div class="approach-label">
+      <div class="badge">B</div>
+      <div class="approach-title">Sidebar filtre + tabel compact (Jira / ClickUp style)</div>
+      <div class="approach-sub">Mai complex, mai multă suprafață de filtrare</div>
+    </div>
+    <div class="fake-ui">
+      <div class="table-topbar">
+        <div class="search-mock">🔍 Search tasks...</div>
+        <div class="spacer"></div>
+        <div class="filter-chip">Sort: Priority ↓</div>
+        <div class="icon-btn">+</div>
+      </div>
+      <div class="sidebar-layout">
+        <div class="filter-sidebar">
+          <div class="filter-section-title">Status</div>
+          <div class="filter-item active">All <span class="filter-count">24</span></div>
+          <div class="filter-item">Todo <span class="filter-count">8</span></div>
+          <div class="filter-item">In Progress <span class="filter-count">5</span></div>
+          <div class="filter-item">Blocked <span class="filter-count">2</span></div>
+          <div class="filter-item">Done <span class="filter-count">9</span></div>
+          <div class="filter-section-title" style="margin-top:8px">Priority</div>
+          <div class="filter-item">Critical</div>
+          <div class="filter-item">High</div>
+          <div class="filter-item">Medium</div>
+          <div class="filter-item">Low</div>
+          <div class="filter-section-title" style="margin-top:8px">Assignee</div>
+          <div class="filter-item"><div class="avatar av-a" style="width:14px;height:14px;font-size:8px">A</div> Alpha</div>
+          <div class="filter-item"><div class="avatar av-b" style="width:14px;height:14px;font-size:8px">B</div> Beta</div>
+        </div>
+        <div class="sidebar-content">
+          <div class="table-head" style="grid-template-columns: 28px 1fr 90px 80px 80px">
+            <div class="th"></div><div class="th">Title</div><div class="th">Status</div><div class="th">Priority</div><div class="th">Due</div>
+          </div>
+          <div class="table-row" style="grid-template-columns: 28px 1fr 90px 80px 80px">
+            <div class="cell"><div class="checkbox"></div></div>
+            <div class="cell"><div class="task-name">Redesign inbox layout</div></div>
+            <div class="cell"><div class="status-pill s-progress">In Progress</div></div>
+            <div class="cell"><div class="priority-dot p-high"></div></div>
+            <div class="cell"><div class="td-date">Mar 15</div></div>
+          </div>
+          <div class="table-row" style="grid-template-columns: 28px 1fr 90px 80px 80px">
+            <div class="cell"><div class="checkbox"></div></div>
+            <div class="cell"><div class="task-name">Implementare filtru status</div></div>
+            <div class="cell"><div class="status-pill s-todo">Todo</div></div>
+            <div class="cell"><div class="priority-dot p-med"></div></div>
+            <div class="cell"><div class="td-date">Mar 16</div></div>
+          </div>
+          <div class="table-row" style="grid-template-columns: 28px 1fr 90px 80px 80px">
+            <div class="cell"><div class="checkbox"></div></div>
+            <div class="cell"><div class="task-name">Conectare agent workspace</div></div>
+            <div class="cell"><div class="status-pill s-blocked">Blocked</div></div>
+            <div class="cell"><div class="priority-dot p-high"></div></div>
+            <div class="cell"><div class="td-date">—</div></div>
+          </div>
+          <div class="table-row" style="grid-template-columns: 28px 1fr 90px 80px 80px">
+            <div class="cell"><div class="checkbox done">✓</div></div>
+            <div class="cell"><div class="task-name muted">Setup copper tokens</div></div>
+            <div class="cell"><div class="status-pill s-done">Done</div></div>
+            <div class="cell"><div class="priority-dot p-low"></div></div>
+            <div class="cell"><div class="td-date">Mar 13</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option C -->
+  <div class="approach" data-choice="c" onclick="toggleSelect(this)">
+    <div class="approach-label">
+      <div class="badge">C</div>
+      <div class="approach-title">Filter chips inline, fără grupare (GitHub Issues style)</div>
+      <div class="approach-sub">Cel mai simplu, flat list</div>
+    </div>
+    <div class="fake-ui">
+      <div class="cmd-bar">
+        <div class="filter-chip active">☑ Open 16</div>
+        <div class="filter-chip">✓ Closed 8</div>
+        <div class="cmd-divider"></div>
+        <div class="cmd-search"><span class="cmd-search-icon">🔍</span> Filter by label, assignee, project...</div>
+        <div class="filter-chip">Sort ↓</div>
+      </div>
+      <div class="table-head" style="grid-template-columns: 28px 1fr 110px 80px 100px 80px">
+        <div class="th"></div><div class="th">Title</div><div class="th">Labels</div><div class="th">Priority</div><div class="th">Assignee</div><div class="th">Updated</div>
+      </div>
+      <div class="table-row" style="grid-template-columns: 28px 1fr 110px 80px 100px 80px">
+        <div class="cell"><div class="checkbox"></div></div>
+        <div class="cell"><div class="task-name">Redesign inbox layout cu copper theme</div></div>
+        <div class="cell"><div class="status-pill s-progress" style="font-size:9px">design</div></div>
+        <div class="cell"><div class="priority-dot p-high"></div></div>
+        <div class="cell"><div class="avatar av-a">A</div></div>
+        <div class="cell"><div class="td-date">2h ago</div></div>
+      </div>
+      <div class="table-row" style="grid-template-columns: 28px 1fr 110px 80px 100px 80px">
+        <div class="cell"><div class="checkbox"></div></div>
+        <div class="cell"><div class="task-name">Implementare filtru tasks</div></div>
+        <div class="cell"><div class="status-pill s-todo" style="font-size:9px">feature</div></div>
+        <div class="cell"><div class="priority-dot p-med"></div></div>
+        <div class="cell"><div class="avatar av-b">B</div></div>
+        <div class="cell"><div class="td-date">5h ago</div></div>
+      </div>
+      <div class="table-row" style="grid-template-columns: 28px 1fr 110px 80px 100px 80px">
+        <div class="cell"><div class="checkbox"></div></div>
+        <div class="cell"><div class="task-name">Analiza costurilor lunare</div></div>
+        <div class="cell"><div class="status-pill s-blocked" style="font-size:9px">urgent</div></div>
+        <div class="cell"><div class="priority-dot p-high"></div></div>
+        <div class="cell"><div class="avatar av-a">A</div></div>
+        <div class="cell"><div class="td-date">1d ago</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>

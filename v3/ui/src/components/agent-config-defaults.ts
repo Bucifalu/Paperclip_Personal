@@ -1,0 +1,31 @@
+import type { CreateConfigValues } from "@paperclipai/adapter-utils";
+import { DEFAULT_CREATE_ADAPTER_TYPE } from "@/lib/agent-adapters";
+
+export const defaultCreateValues: CreateConfigValues = {
+  adapterType: DEFAULT_CREATE_ADAPTER_TYPE,
+  cwd: "",
+  instructionsFilePath: "",
+  promptTemplate: "",
+  model: "",
+  thinkingEffort: "",
+  chrome: false,
+  dangerouslySkipPermissions: true,
+  search: false,
+  dangerouslyBypassSandbox: false,
+  command: "",
+  args: "",
+  extraArgs: "",
+  envVars: "",
+  envBindings: {},
+  url: "",
+  bootstrapPrompt: "",
+  payloadTemplateJson: "",
+  workspaceStrategyType: "project_primary",
+  workspaceBaseRef: "",
+  workspaceBranchTemplate: "",
+  worktreeParentDir: "",
+  runtimeServicesJson: "",
+  maxTurnsPerRun: 300,
+  heartbeatEnabled: false,
+  intervalSec: 300,
+};

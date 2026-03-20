@@ -1,0 +1,336 @@
+<style>
+  :root {
+    --copper-bg: #111113;
+    --copper-panel: #1c1a1e;
+    --copper-raised: #252328;
+    --copper-active: #C57A4A;
+    --copper-smoked: #A8633A;
+    --copper-champagne: #E2C3A6;
+    --copper-text: #F5EFE7;
+    --copper-muted: rgba(245,239,231,0.44);
+    --copper-border: rgba(255,255,255,0.07);
+    --status-alert: #e05b5b;
+    --status-approval: #C57A4A;
+    --status-info: #4a90c5;
+    --status-success: #48bb78;
+    --status-opinion: #9b59b6;
+  }
+  body { background: var(--copper-bg); color: var(--copper-text); font-family: -apple-system, sans-serif; }
+
+  .approach { background: var(--copper-panel); border: 2px solid var(--copper-border); border-radius: 12px; overflow: hidden; cursor: pointer; transition: border-color 0.2s; margin-bottom: 24px; }
+  .approach:hover { border-color: var(--copper-smoked); }
+  .approach.selected { border-color: var(--copper-active); box-shadow: 0 0 0 1px var(--copper-active); }
+  .approach-label { padding: 12px 18px; border-bottom: 1px solid var(--copper-border); display: flex; align-items: center; gap: 10px; }
+  .badge { background: var(--copper-smoked); color: var(--copper-champagne); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .approach-title { font-weight: 600; font-size: 14px; }
+  .approach-sub { font-size: 12px; color: var(--copper-muted); margin-left: auto; }
+  .fake-ui { background: #0e0d10; }
+
+  /* Shared atoms */
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot-alert { background: var(--status-alert); box-shadow: 0 0 5px var(--status-alert); }
+  .dot-approval { background: var(--status-approval); box-shadow: 0 0 5px var(--status-approval); }
+  .dot-info { background: var(--status-info); }
+  .dot-success { background: var(--status-success); }
+  .dot-opinion { background: var(--status-opinion); }
+  .dot-muted { background: rgba(255,255,255,0.18); }
+
+  .type-badge { font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+  .tb-alert { background: rgba(224,91,91,0.18); color: #e88; border: 1px solid rgba(224,91,91,0.3); }
+  .tb-approval { background: rgba(197,122,74,0.18); color: var(--copper-active); border: 1px solid rgba(197,122,74,0.3); }
+  .tb-info { background: rgba(74,144,197,0.18); color: #7ab8e8; border: 1px solid rgba(74,144,197,0.3); }
+  .tb-opinion { background: rgba(155,89,182,0.18); color: #b889d4; border: 1px solid rgba(155,89,182,0.3); }
+  .tb-fail { background: rgba(224,91,91,0.12); color: #e88; border: 1px solid rgba(224,91,91,0.2); }
+
+  /* === APPROACH A: Sidebar + Feed === */
+  .inbox-a { display: flex; height: 280px; }
+  .inbox-a-sidebar { width: 160px; min-width: 160px; border-right: 1px solid var(--copper-border); padding: 8px 0; background: #0b0a0d; overflow-y: auto; }
+  .sidebar-section { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--copper-muted); padding: 8px 12px 4px; }
+  .sidebar-item { display: flex; align-items: center; gap: 7px; padding: 5px 12px; font-size: 11px; cursor: pointer; border-radius: 0; }
+  .sidebar-item:hover { background: rgba(255,255,255,0.03); }
+  .sidebar-item.active { background: color-mix(in oklab, var(--copper-active) 12%, transparent); color: var(--copper-champagne); }
+  .sidebar-item .label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar-count { font-size: 10px; background: rgba(255,255,255,0.08); border-radius: 10px; padding: 0 5px; color: var(--copper-muted); }
+  .sidebar-count.hot { background: rgba(224,91,91,0.25); color: #e88; }
+  .inbox-a-feed { flex: 1; overflow-y: auto; padding: 6px 0; }
+  .feed-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 14px; border-bottom: 1px solid rgba(255,255,255,0.025); cursor: pointer; }
+  .feed-item:hover { background: rgba(255,255,255,0.025); }
+  .feed-meta { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+  .feed-top { display: flex; align-items: center; gap: 6px; }
+  .feed-agent { font-size: 10px; color: var(--copper-muted); font-weight: 500; }
+  .feed-time { font-size: 10px; color: rgba(245,239,231,0.28); margin-left: auto; white-space: nowrap; }
+  .feed-title { font-size: 12px; color: var(--copper-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feed-body { font-size: 11px; color: var(--copper-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feed-actions { display: flex; gap: 5px; margin-top: 4px; }
+  .action-btn { font-size: 10px; padding: 2px 7px; border-radius: 4px; border: 1px solid var(--copper-border); background: rgba(255,255,255,0.04); color: var(--copper-muted); cursor: pointer; }
+  .action-btn.primary { border-color: var(--copper-smoked); background: rgba(197,122,74,0.12); color: var(--copper-champagne); }
+
+  /* === APPROACH B: Grouped sections === */
+  .inbox-b { padding: 0; height: 280px; overflow-y: auto; }
+  .group-header { display: flex; align-items: center; gap: 8px; padding: 8px 14px 6px; border-bottom: 1px solid var(--copper-border); background: #0e0d10; position: sticky; top: 0; z-index: 1; }
+  .group-header-title { font-size: 11px; font-weight: 700; color: var(--copper-champagne); }
+  .group-count { font-size: 10px; background: rgba(255,255,255,0.08); border-radius: 10px; padding: 0 6px; color: var(--copper-muted); }
+  .group-count.urgent { background: rgba(224,91,91,0.25); color: #e88; }
+  .inbox-row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; border-bottom: 1px solid rgba(255,255,255,0.025); cursor: pointer; }
+  .inbox-row:hover { background: rgba(255,255,255,0.025); }
+  .inbox-row-main { flex: 1; min-width: 0; }
+  .inbox-row-title { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inbox-row-sub { font-size: 10px; color: var(--copper-muted); }
+  .inbox-row-time { font-size: 10px; color: rgba(245,239,231,0.28); white-space: nowrap; }
+
+  /* === APPROACH C: Flat feed with color strips === */
+  .inbox-c { padding: 0; height: 280px; overflow-y: auto; }
+  .flat-item { display: flex; align-items: stretch; gap: 0; border-bottom: 1px solid rgba(255,255,255,0.025); cursor: pointer; }
+  .flat-item:hover { background: rgba(255,255,255,0.025); }
+  .flat-strip { width: 3px; flex-shrink: 0; }
+  .strip-alert { background: var(--status-alert); }
+  .strip-approval { background: var(--status-approval); }
+  .strip-info { background: var(--status-info); }
+  .strip-opinion { background: var(--status-opinion); }
+  .strip-muted { background: rgba(255,255,255,0.15); }
+  .flat-body { padding: 8px 14px; flex: 1; display: flex; align-items: center; gap: 10px; }
+  .flat-project { font-size: 9px; background: rgba(255,255,255,0.06); border-radius: 4px; padding: 2px 6px; color: var(--copper-muted); white-space: nowrap; }
+</style>
+
+<h2>Cum vrei să arate pagina Inbox?</h2>
+<p class="subtitle">Inspirat din Antigravity Agent Manager — organizat pe proiecte, color-coded pe tipul de semnal.</p>
+
+<!-- Option A -->
+<div class="approach" data-choice="a" onclick="toggleSelect(this)">
+  <div class="approach-label">
+    <div class="badge">A</div>
+    <div class="approach-title">Sidebar proiecte + feed lateral (Antigravity style)</div>
+    <div class="approach-sub">Recomandat ✦</div>
+  </div>
+  <div class="fake-ui">
+    <div class="inbox-a">
+      <div class="inbox-a-sidebar">
+        <div class="sidebar-section">General</div>
+        <div class="sidebar-item active">
+          <div class="dot dot-alert"></div>
+          <div class="label">All inbox</div>
+          <div class="sidebar-count hot">7</div>
+        </div>
+        <div class="sidebar-item">
+          <div class="dot dot-approval"></div>
+          <div class="label">Approvals</div>
+          <div class="sidebar-count hot">3</div>
+        </div>
+        <div class="sidebar-item">
+          <div class="dot dot-muted"></div>
+          <div class="label">Alerts</div>
+          <div class="sidebar-count">2</div>
+        </div>
+        <div class="sidebar-section">Projects</div>
+        <div class="sidebar-item">
+          <div class="dot dot-info"></div>
+          <div class="label">Paperclip UI</div>
+          <div class="sidebar-count">4</div>
+        </div>
+        <div class="sidebar-item">
+          <div class="dot dot-muted"></div>
+          <div class="label">HiddenGems</div>
+          <div class="sidebar-count">1</div>
+        </div>
+        <div class="sidebar-item">
+          <div class="dot dot-muted"></div>
+          <div class="label">CodexDesktop</div>
+          <div class="sidebar-count">0</div>
+        </div>
+      </div>
+      <div class="inbox-a-feed">
+        <!-- Alert item -->
+        <div class="feed-item">
+          <div class="dot dot-alert" style="margin-top:3px"></div>
+          <div class="feed-meta">
+            <div class="feed-top">
+              <div class="type-badge tb-alert">Alert</div>
+              <div class="feed-agent">Alpha Agent</div>
+              <div class="feed-time">2m</div>
+            </div>
+            <div class="feed-title">Run failed — budget exceeded on task #47</div>
+            <div class="feed-body">Agent stopped after hitting $2.40 limit on research task</div>
+            <div class="feed-actions">
+              <div class="action-btn primary">View run</div>
+              <div class="action-btn">Retry</div>
+              <div class="action-btn">Dismiss</div>
+            </div>
+          </div>
+        </div>
+        <!-- Approval item -->
+        <div class="feed-item">
+          <div class="dot dot-approval" style="margin-top:3px"></div>
+          <div class="feed-meta">
+            <div class="feed-top">
+              <div class="type-badge tb-approval">Approval</div>
+              <div class="feed-agent">Beta Agent</div>
+              <div class="feed-time">15m</div>
+            </div>
+            <div class="feed-title">Permisiune pentru trimitere email client</div>
+            <div class="feed-body">Agent cere aprobare înainte de a trimite draft-ul</div>
+            <div class="feed-actions">
+              <div class="action-btn primary">Approve</div>
+              <div class="action-btn">Reject</div>
+            </div>
+          </div>
+        </div>
+        <!-- Opinion item -->
+        <div class="feed-item">
+          <div class="dot dot-opinion" style="margin-top:3px"></div>
+          <div class="feed-meta">
+            <div class="feed-top">
+              <div class="type-badge tb-opinion">Opinion</div>
+              <div class="feed-agent">Planner Agent</div>
+              <div class="feed-time">1h</div>
+            </div>
+            <div class="feed-title">Recomandare arhitectură pentru modulul de inbox</div>
+            <div class="feed-body">Sugestie: split feed vs grouped sections — vezi analiza</div>
+            <div class="feed-actions">
+              <div class="action-btn primary">Read more</div>
+              <div class="action-btn">Dismiss</div>
+            </div>
+          </div>
+        </div>
+        <!-- Info item -->
+        <div class="feed-item">
+          <div class="dot dot-info" style="margin-top:3px"></div>
+          <div class="feed-meta">
+            <div class="feed-top">
+              <div class="type-badge tb-info">Info</div>
+              <div class="feed-agent">Coder Agent</div>
+              <div class="feed-time">3h</div>
+            </div>
+            <div class="feed-title">Task #34 finalizat cu succes</div>
+            <div class="feed-body">Copper token system implementat, teste trec</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Option B -->
+<div class="approach" data-choice="b" onclick="toggleSelect(this)">
+  <div class="approach-label">
+    <div class="badge">B</div>
+    <div class="approach-title">Feed unic grupat pe secțiuni (Approvals / Alerts / Projects)</div>
+    <div class="approach-sub">Mai simplu, fără sidebar</div>
+  </div>
+  <div class="fake-ui">
+    <div class="inbox-b">
+      <div class="group-header">
+        <div class="dot dot-alert"></div>
+        <div class="group-header-title">Requires Action</div>
+        <div class="group-count urgent">3</div>
+      </div>
+      <div class="inbox-row">
+        <div class="type-badge tb-alert">Alert</div>
+        <div class="inbox-row-main">
+          <div class="inbox-row-title">Run failed — budget exceeded on task #47</div>
+          <div class="inbox-row-sub">Alpha Agent · Paperclip UI</div>
+        </div>
+        <div class="inbox-row-time">2m</div>
+      </div>
+      <div class="inbox-row">
+        <div class="type-badge tb-approval">Approval</div>
+        <div class="inbox-row-main">
+          <div class="inbox-row-title">Permisiune email client awaiting</div>
+          <div class="inbox-row-sub">Beta Agent · HiddenGems</div>
+        </div>
+        <div class="inbox-row-time">15m</div>
+      </div>
+      <div class="inbox-row">
+        <div class="type-badge tb-approval">Approval</div>
+        <div class="inbox-row-main">
+          <div class="inbox-row-title">Join request de la nou agent</div>
+          <div class="inbox-row-sub">System</div>
+        </div>
+        <div class="inbox-row-time">30m</div>
+      </div>
+      <div class="group-header" style="margin-top:0">
+        <div class="dot dot-opinion"></div>
+        <div class="group-header-title">Agent Signals</div>
+        <div class="group-count">4</div>
+      </div>
+      <div class="inbox-row">
+        <div class="type-badge tb-opinion">Opinion</div>
+        <div class="inbox-row-main">
+          <div class="inbox-row-title">Recomandare arhitectură inbox</div>
+          <div class="inbox-row-sub">Planner Agent · General</div>
+        </div>
+        <div class="inbox-row-time">1h</div>
+      </div>
+      <div class="inbox-row">
+        <div class="type-badge tb-info">Info</div>
+        <div class="inbox-row-main">
+          <div class="inbox-row-title">Task #34 finalizat cu succes</div>
+          <div class="inbox-row-sub">Coder Agent · Paperclip UI</div>
+        </div>
+        <div class="inbox-row-time">3h</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Option C -->
+<div class="approach" data-choice="c" onclick="toggleSelect(this)">
+  <div class="approach-label">
+    <div class="badge">C</div>
+    <div class="approach-title">Feed plat cu bare color pe stânga (Slack/Linear style)</div>
+    <div class="approach-sub">Cel mai compact</div>
+  </div>
+  <div class="fake-ui">
+    <div class="inbox-c">
+      <div class="flat-item">
+        <div class="flat-strip strip-alert"></div>
+        <div class="flat-body">
+          <div class="dot dot-alert"></div>
+          <div class="type-badge tb-alert">Alert</div>
+          <div class="flat-project">Paperclip UI</div>
+          <div style="flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Run failed — budget exceeded on task #47</div>
+          <div style="font-size:10px;color:rgba(245,239,231,0.28)">2m</div>
+        </div>
+      </div>
+      <div class="flat-item">
+        <div class="flat-strip strip-approval"></div>
+        <div class="flat-body">
+          <div class="dot dot-approval"></div>
+          <div class="type-badge tb-approval">Approval</div>
+          <div class="flat-project">HiddenGems</div>
+          <div style="flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Permisiune email client awaiting</div>
+          <div style="font-size:10px;color:rgba(245,239,231,0.28)">15m</div>
+        </div>
+      </div>
+      <div class="flat-item">
+        <div class="flat-strip strip-opinion"></div>
+        <div class="flat-body">
+          <div class="dot dot-opinion"></div>
+          <div class="type-badge tb-opinion">Opinion</div>
+          <div class="flat-project">General</div>
+          <div style="flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Recomandare arhitectură inbox</div>
+          <div style="font-size:10px;color:rgba(245,239,231,0.28)">1h</div>
+        </div>
+      </div>
+      <div class="flat-item">
+        <div class="flat-strip strip-info"></div>
+        <div class="flat-body">
+          <div class="dot dot-info"></div>
+          <div class="type-badge tb-info">Info</div>
+          <div class="flat-project">Paperclip UI</div>
+          <div style="flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Task #34 finalizat cu succes</div>
+          <div style="font-size:10px;color:rgba(245,239,231,0.28)">3h</div>
+        </div>
+      </div>
+      <div class="flat-item">
+        <div class="flat-strip strip-alert"></div>
+        <div class="flat-body">
+          <div class="dot dot-alert"></div>
+          <div class="type-badge tb-fail">Failed</div>
+          <div class="flat-project">CodexDesktop</div>
+          <div style="flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Agent Alpha disconnected unexpectedly</div>
+          <div style="font-size:10px;color:rgba(245,239,231,0.28)">2h</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
